@@ -72,7 +72,10 @@ namespace CRAFT
 				}
 
 				if (const auto cobj = Manager::GetSingleton()->FindConstructible(forgeKywd, item)) {
-					numConstructed = static_cast<std::uint16_t>(cobj->requiredItems.GetObjectCount(static_cast<RE::TESBoundObject*>(a_ingot)));
+					const auto craftingCost = static_cast<std::uint16_t>(cobj->requiredItems.GetObjectCount(static_cast<RE::TESBoundObject*>(a_ingot)));
+					if (craftingCost > 0) {
+						numConstructed = autoCap.GetValue() ? std::max<std::uint16_t>(craftingCost / 2, 1) : craftingCost;
+					}
 				}
 
 				if (numConstructed == 0) {

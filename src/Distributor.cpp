@@ -55,6 +55,7 @@ namespace CRAFT
 		REX::INFO("\tmax armor cap : {}", smelt.maxArmorAmount.GetValue());
 		REX::INFO("\tmax jewelry cap : {}", smelt.maxJewelryAmount.GetValue());
 		REX::INFO("\tmax clutter cap : {}", smelt.maxClutterAmount.GetValue());
+		REX::INFO("\tauto cap : {}", smelt.autoCap.GetValue());
 	}
 
 	void Manager::AddGeneratedConstructible(RE::BGSConstructibleObject* a_obj)
