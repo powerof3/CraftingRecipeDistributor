@@ -20,7 +20,7 @@ namespace CRAFT
 		REX::TIniSetting<std::uint16_t> maxArmorAmount{ "SMELT", "Armor cap", 0, "maximum amount of ingots (or other materials) received when smelting armor" };
 		REX::TIniSetting<std::uint16_t> maxJewelryAmount{ "SMELT", "Jewelry cap", 0, "maximum amount of ingots (or other materials) received when smelting jewelry" };
 		REX::TIniSetting<std::uint16_t> maxClutterAmount{ "SMELT", "Clutter cap", 0, "maximum amount of ingots (or other materials) received when smelting clutter" };
-		REX::TIniSetting<bool>          autoCap{ "SMELT", "Auto cap", false, "if true, automatically set smelt output to floor(crafting cost / 2) to prevents lossless craft/smelt loops" };
+		REX::TIniSetting<bool>          autoCap{ "SMELT", "Auto cap", false, "if true, automatically set smelt output to floor(crafting cost / 2) to prevent lossless craft/smelt loops" };
 
 		std::uint32_t weapCount{ 0 };
 		std::uint32_t armorCount{ 0 };
