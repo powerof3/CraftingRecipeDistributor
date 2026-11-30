@@ -20,6 +20,8 @@ namespace CRAFT
 	private:
 		static constexpr auto configPath = R"(Data\SKSE\Plugins\po3_CraftingRecipeDistributor.ini)"sv;
 
+		bool ShowOldFolderWarning(std::string_view a_mod, std::string_view a_folder, std::string_view a_suffix);
+		
 		void InitData();
 
 		void CreateStandardRecipes(TYPE a_type, RE::TESBoundObject* a_form);
