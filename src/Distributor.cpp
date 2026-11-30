@@ -153,10 +153,17 @@ namespace CRAFT
 			numConstructed = formCount->count;
 		} else {
 			const auto src = a_armor->templateArmor ? a_armor->templateArmor : a_armor;
-			const auto edid = editorID::get_editorID(src);
-			if (RE::ArmorContainsModel(a_armor, "gold") || REX::STR::ICONTAINS(edid, "gold")) {
+			
+			auto path = src->worldModels[0].GetModel();
+			if (REX::STR::IS_EMPTY(path)) {
+				path = src->worldModels[1].GetModel();
+			}
+			const auto model = REX::STR::TO_LOWER(path);
+			const auto edid = REX::STR::TO_LOWER(editorID::get_editorID(src));
+			
+			if (model.contains("gold") || edid.contains("gold")) {
 				ingot = goldIngot;
-			} else if (RE::ArmorContainsModel(a_armor, "silver") || REX::STR::ICONTAINS(edid, "silver")) {
+			} else if (model.contains("silver") || edid.contains("silver")) {
 				ingot = silverIngot;
 			}
 		}

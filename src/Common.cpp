@@ -38,11 +38,6 @@ namespace RE
 
 		return form;
 	}
-
-	bool ArmorContainsModel(RE::TESObjectARMO* a_armor, std::string_view a_str)
-	{
-		return REX::STR::ICONTAINS(a_armor->worldModels[0].GetModel(), a_str);
-	}
 }
 
 namespace CRAFT
