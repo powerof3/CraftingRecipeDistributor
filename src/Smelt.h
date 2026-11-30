@@ -16,10 +16,10 @@ namespace CRAFT
 		RE::BGSKeyword* tanningRackKywd{};
 		RE::BGSKeyword* forgeKywd{};
 
-		REX::TIniSetting<std::uint16_t> maxWeapAmount{ "SMELT", "Weapon cap", 0, ";maximum amount of ingots (or other materials) received when smelting weapons" };
-		REX::TIniSetting<std::uint16_t> maxArmorAmount{ "SMELT", "Armor cap", 0, ";maximum amount of ingots (or other materials) received when smelting armor" };
-		REX::TIniSetting<std::uint16_t> maxJewelryAmount{ "SMELT", "Jewelry cap", 0, ";maximum amount of ingots (or other materials) received when smelting jewelry" };
-		REX::TIniSetting<std::uint16_t> maxClutterAmount{ "SMELT", "Clutter cap", 0, ";maximum amount of ingots (or other materials) received when smelting clutter" };
+		REX::TIniSetting<std::uint16_t> maxWeapAmount{ "SMELT", "Weapon cap", 0, "maximum amount of ingots (or other materials) received when smelting weapons" };
+		REX::TIniSetting<std::uint16_t> maxArmorAmount{ "SMELT", "Armor cap", 0, "maximum amount of ingots (or other materials) received when smelting armor" };
+		REX::TIniSetting<std::uint16_t> maxJewelryAmount{ "SMELT", "Jewelry cap", 0, "maximum amount of ingots (or other materials) received when smelting jewelry" };
+		REX::TIniSetting<std::uint16_t> maxClutterAmount{ "SMELT", "Clutter cap", 0, "maximum amount of ingots (or other materials) received when smelting clutter" };
 		REX::TIniSetting<bool>          autoCap{ "SMELT", "Auto cap", false, "if true, automatically set smelt output to floor(crafting cost / 2) to prevents lossless craft/smelt loops" };
 
 		std::uint32_t weapCount{ 0 };
