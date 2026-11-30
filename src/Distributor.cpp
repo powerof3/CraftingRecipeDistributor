@@ -239,7 +239,7 @@ namespace CRAFT
 		generatedConstructibles.clear();
 		generatedConstructibles.shrink_to_fit();
 
-		constructiblesMap.clear();
+		free_container(constructiblesMap);
 
 		smelt.Clear();
 		temper.Clear();

@@ -193,12 +193,12 @@ namespace CRAFT
 		customINIData.clear();
 		customINIData.shrink_to_fit();
 
-		keywordMap.map.clear();
-		formidMap.clear();
+		free_container(keywordMap.map);
+		free_container(formidMap);
 
 		blackList.clear();
 		blackList.shrink_to_fit();
 
-		blackListForms.clear();
+		free_container(blackListForms);
 	}
 }

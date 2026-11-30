@@ -24,6 +24,7 @@
 
 using namespace clib_util;
 using namespace std::literals;
+using namespace RE::literals;
 
 // for visting variants
 template <class... Ts>
@@ -51,6 +52,12 @@ struct string_hash
 template <class D>
 using StringMap = Map<std::string, D, string_hash, std::equal_to<>>;
 using StringSet = Set<std::string, string_hash, std::equal_to<>>;
+
+template <typename Container>
+inline void free_container(Container& container)
+{
+	Container().swap(container);
+}
 
 namespace Runtime
 {
