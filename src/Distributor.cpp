@@ -9,10 +9,10 @@ namespace CRAFT
 		std::vector<std::string> configs = clib_util::distribution::get_configs(R"(Data\CraftingRecipeDistributor)", "_CRD"sv);
 
 		if (configs.empty()) {
-			if (ShowOldFolderWarning("Crafting Recipe Distributor", "CraftingRecipeDistributor)", "_CRD")) {
+			if (ShowOldFolderWarning("Crafting Recipe Distributor", "CraftingRecipeDistributor", "_CRD")) {
 				return;
 			}
-			
+
 			REX::WARN("No .ini files with _CRD suffix were found within the Data folder, aborting...");
 			return;
 		}
@@ -152,10 +152,8 @@ namespace CRAFT
 			ingot = static_cast<RE::TESBoundObject*>(formCount->form);
 			numConstructed = formCount->count;
 		} else {
-			auto edid = editorID::get_editorID(a_armor);
-			if (const auto templateArmor = a_armor->templateArmor; templateArmor) {
-				edid = editorID::get_editorID(templateArmor);
-			}
+			const auto src = a_armor->templateArmor ? a_armor->templateArmor : a_armor;
+			const auto edid = editorID::get_editorID(src);
 			if (RE::ArmorContainsModel(a_armor, "gold") || REX::STR::ICONTAINS(edid, "gold")) {
 				ingot = goldIngot;
 			} else if (RE::ArmorContainsModel(a_armor, "silver") || REX::STR::ICONTAINS(edid, "silver")) {
@@ -196,13 +194,14 @@ namespace CRAFT
 			numConstructed = formCount->count;
 		} else {
 			if (!a_miscObj->HasKeywordString("VendorItemOreIngot"sv) && (a_miscObj->HasKeywordString("VendorItemClutter"sv) || a_miscObj->HasKeywordString("VendorItemTool"sv))) {
-				if (REX::STR::ICONTAINS(a_miscObj->model, "gold") || REX::STR::ICONTAINS(a_miscObj->model, "coin")) {
+				auto model = REX::STR::TO_LOWER(a_miscObj->model);
+				if (model.contains("gold") || model.contains("coin")) {
 					ingot = goldIngot;
-				} else if (REX::STR::ICONTAINS(a_miscObj->model, "silver")) {
+				} else if (model.contains("silver")) {
 					ingot = silverIngot;
-				} else if (REX::STR::ICONTAINS(a_miscObj->model, "dwemer")) {
+				} else if (model.contains("dwemer")) {
 					ingot = dwemerIngot;
-				} else if (std::ranges::any_of(ironMats, [&](const auto& str) { return REX::STR::ICONTAINS(a_miscObj->model, str); })) {
+				} else if (std::ranges::any_of(ironMats, [&](const auto& str) { return model.contains(str); })) {
 					ingot = ironIngot;
 				}
 			}
@@ -297,7 +296,9 @@ namespace CRAFT
 				CreateClutterRecipes(miscObj);
 			}
 
-			std::ranges::copy(generatedConstructibles, std::back_inserter(dataHandler->GetFormArray<RE::BGSConstructibleObject>()));
+			auto& cobjs = dataHandler->GetFormArray<RE::BGSConstructibleObject>();
+			cobjs.reserve(cobjs.size() + static_cast<std::uint32_t>(generatedConstructibles.size()));
+			std::ranges::copy(generatedConstructibles, std::back_inserter(cobjs));
 
 			REX::INFO("{:*^30}", "RESULT");
 			REX::INFO("SMELT");

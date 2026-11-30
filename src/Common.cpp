@@ -90,7 +90,7 @@ namespace CRAFT
 		for (const auto& key : keys) {
 			blackList.emplace_back(REX::STR::TRIM_COPY(key.pItem));
 		}
-		REX::INFO("\t\t{} entries : {}", a_type, blackList.size());
+		REX::INFO("\t\t{} entries : {}", a_type, keys.size());
 	}
 
 	void CraftingBase::LoadINIData(const CSimpleIniA& ini, const char* a_type)
