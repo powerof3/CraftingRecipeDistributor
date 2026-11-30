@@ -41,6 +41,6 @@ namespace CRAFT
 		std::vector<RE::BGSConstructibleObject*>                    generatedConstructibles{};
 		Map<RE::TESForm*, std::vector<RE::BGSConstructibleObject*>> constructiblesMap{};
 
-		static constexpr std::array<std::string_view, 7> ironMats = { "iron", "pick", "kettle", "lantern", "knife", "scissor", "scapel" };
+		static constexpr std::array<std::string_view, 7> ironMats = { "iron", "pick", "kettle", "lantern", "knife", "scissor", "scalpel" };
 	};
 }
