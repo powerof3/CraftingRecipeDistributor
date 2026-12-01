@@ -13,7 +13,7 @@ namespace CRAFT
 				return;
 			}
 
-			REX::WARN("No .ini files with _CRD suffix were found within the Data folder, aborting...");
+			REX::WARN("No .ini files with _CRD suffix were found in Data/CraftingRecipeDistributor folder, aborting...");
 			return;
 		}
 
