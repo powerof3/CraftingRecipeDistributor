@@ -2,6 +2,10 @@
 
 namespace RE
 {
+	FormID   LookupFormID(FormID a_rawFormID, std::string_view a_modName);
+	TESForm* LookupForm(FormID a_rawFormID, std::string_view a_modName);
+	void     ClearFileCache();
+
 	std::variant<RE::TESForm*, std::string> ParseFormType(const std::string& a_str);
 	RE::TESForm*                            ParseForm(const std::string& a_str);
 }
@@ -27,8 +31,8 @@ namespace CRAFT
 		std::uint16_t count;
 	};
 
-	using RawMap = frozen::map<std::string_view, std::string_view, 61>; // keyword/material
-	using FormIDMap = Map<RE::FormID, FormCount>; 
+	using RawMap = frozen::map<std::string_view, std::string_view, 61>;  // keyword/material
+	using FormIDMap = Map<RE::FormID, FormCount>;
 
 	struct KeywordMap
 	{

@@ -112,6 +112,8 @@ namespace CRAFT
 		smelt.InitData();
 		temper.InitData();
 
+		RE::ClearFileCache();
+
 		const auto& cobjArray = RE::TESDataHandler::GetSingleton()->GetFormArray<RE::BGSConstructibleObject>();
 		vanillaConstructibles.reserve(cobjArray.size());
 		for (const auto& cobj : cobjArray) {

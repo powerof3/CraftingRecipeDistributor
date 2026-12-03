@@ -2,6 +2,37 @@
 
 namespace RE
 {
+	inline static StringMap<const RE::TESFile*> fileCache;
+
+	RE::FormID LookupFormID(RE::FormID a_rawFormID, std::string_view a_modName)
+	{
+		auto [it, result] = fileCache.try_emplace(a_modName, nullptr);
+		if (result) {
+			it->second = RE::TESDataHandler::GetSingleton()->LookupModByName(a_modName);
+		}
+
+		const auto file = it->second;
+		if (!file || file->compileIndex == 0xFF) {
+			return 0;
+		}
+
+		FormID formID = file->compileIndex << (3 * 8);
+		formID += file->smallFileCompileIndex << ((1 * 8) + 4);
+		formID += a_rawFormID & (file->IsLight() ? 0xFFF : 0xFFFFFF);
+
+		return formID;
+	}
+
+	TESForm* LookupForm(FormID a_rawFormID, std::string_view a_modName)
+	{
+		return TESForm::LookupByID(LookupFormID(a_rawFormID, a_modName));
+	}
+
+	void ClearFileCache()
+	{
+		free_container(fileCache);
+	}
+	
 	std::variant<RE::TESForm*, std::string> ParseFormType(const std::string& a_str)
 	{
 		if (a_str.contains(" ~ ")) {
@@ -11,9 +42,9 @@ namespace RE
 
 				if (g_mergeMapperInterface) {
 					const auto [mergedModName, mergedFormID] = g_mergeMapperInterface->GetNewFormID(esp.c_str(), formID);
-					return RE::TESDataHandler::GetSingleton()->LookupForm(mergedFormID, mergedModName);
+					return RE::LookupForm(mergedFormID, mergedModName);
 				} else {
-					return RE::TESDataHandler::GetSingleton()->LookupForm(formID, esp);
+					return RE::LookupForm(formID, esp);
 				}
 			}
 		} else if (REX::STR::IS_ONLY_HEX(a_str)) {
