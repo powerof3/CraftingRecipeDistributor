@@ -22,7 +22,13 @@ void OnInit(SKSE::MessagingInterface::Message* a_msg)
 		}
 		break;
 	case SKSE::MessagingInterface::kDataLoaded:
-		CRAFT::Manager::GetSingleton()->Distribute();
+		{
+			REX::FTimer timer;
+			timer.Start();
+			CRAFT::Manager::GetSingleton()->Distribute();
+			timer.Stop();
+			REX::INFO("Recipe generation took {}", timer.GetDurationStringMin());
+		}
 		break;
 	default:
 		break;
@@ -78,7 +84,7 @@ SKSE_PLUGIN_QUERY(const SKSE::QueryInterface* a_skse, SKSE::PluginInfo* a_info)
 SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse, { .log = true,
-						   .logName = Version::PROJECT.data()});
+						   .logName = Version::PROJECT.data() });
 
 	Runtime::version = a_skse->RuntimeVersion();
 

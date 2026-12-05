@@ -13,11 +13,11 @@ namespace CRAFT
 				return;
 			}
 
-			REX::WARN("No .ini files with _CRD suffix were found in Data/CraftingRecipeDistributor folder, aborting...");
+			REX::WARN("No .ini files with _CRD suffix were found in Data\\CraftingRecipeDistributor folder, aborting...");
 			return;
 		}
 
-		REX::INFO("{} matching inis found", configs.size());
+		REX::INFO("{} matching inis found...", configs.size());
 
 		for (auto& path : configs) {
 			REX::INFO("\tINI : {}", path);
@@ -203,7 +203,7 @@ namespace CRAFT
 			ingot = static_cast<RE::TESBoundObject*>(formCount->form);
 			numConstructed = formCount->count;
 		} else {
-			if (!a_miscObj->HasKeywordString("VendorItemOreIngot"sv) && (a_miscObj->HasKeywordString("VendorItemClutter"sv) || a_miscObj->HasKeywordString("VendorItemTool"sv))) {
+			if (!a_miscObj->HasKeywordByEditorID("VendorItemOreIngot"sv) && (a_miscObj->HasKeywordByEditorID("VendorItemClutter"sv) || a_miscObj->HasKeywordByEditorID("VendorItemTool"sv))) {
 				auto model = REX::STR::TO_LOWER(a_miscObj->model);
 				if (model.contains("gold") || model.contains("coin")) {
 					ingot = goldIngot;
@@ -292,7 +292,7 @@ namespace CRAFT
 				if (!is_valid_form(armor)) {
 					continue;
 				}
-				if (!armor->HasKeywordString("ArmorJewelry"sv)) {
+				if (!armor->HasKeywordByEditorID("ArmorJewelry"sv)) {
 					CreateStandardRecipes(TYPE::kArmor, armor);
 				} else {
 					CreateJewelryRecipes(armor);
