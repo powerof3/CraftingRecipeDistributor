@@ -2,13 +2,13 @@
 
 namespace RE
 {
-	inline static StringMap<const RE::TESFile*> fileCache;
+	inline static StringMap<const TESFile*> fileCache;
 
-	RE::FormID LookupFormID(RE::FormID a_rawFormID, std::string_view a_modName)
+	FormID LookupFormID(FormID a_rawFormID, std::string_view a_modName)
 	{
 		auto [it, result] = fileCache.try_emplace(a_modName, nullptr);
 		if (result) {
-			it->second = RE::TESDataHandler::GetSingleton()->LookupModByName(a_modName);
+			it->second = TESDataHandler::GetSingleton()->LookupModByName(a_modName);
 		}
 
 		const auto file = it->second;
@@ -37,33 +37,33 @@ namespace RE
 	{
 		if (a_str.contains(" ~ ")) {
 			if (auto formIDpair = REX::STR::SPLIT(a_str, " ~ "); !formIDpair.empty()) {
-				auto        formID = REX::STR::TO_NUM<RE::FormID>(formIDpair[0], true);
+				auto        formID = REX::STR::TO_NUM<FormID>(formIDpair[0], true);
 				const auto& esp = formIDpair[1];
 
 				if (g_mergeMapperInterface) {
 					const auto [mergedModName, mergedFormID] = g_mergeMapperInterface->GetNewFormID(esp.c_str(), formID);
-					return RE::LookupForm(mergedFormID, mergedModName);
+					return LookupForm(mergedFormID, mergedModName);
 				} else {
-					return RE::LookupForm(formID, esp);
+					return LookupForm(formID, esp);
 				}
 			}
 		} else if (REX::STR::IS_ONLY_HEX(a_str)) {
-			return RE::TESForm::LookupByID(REX::STR::TO_NUM<RE::FormID>(a_str, true));
+			return TESForm::LookupByID(REX::STR::TO_NUM<FormID>(a_str, true));
 		}
 
 		return a_str;
 	}
 
-	RE::TESForm* ParseForm(const std::string& a_str)
+	TESForm* ParseForm(const std::string& a_str)
 	{
-		RE::TESForm* form = nullptr;
+		TESForm* form = nullptr;
 
 		std::visit(overload{
-					   [&](RE::TESForm* a_form) {
+					   [&](TESForm* a_form) {
 						   form = a_form;
 					   },
 					   [&](const std::string& edid) {
-						   form = RE::TESForm::LookupByEditorID(edid);
+						   form = TESForm::LookupByEditorID(edid);
 					   } },
 			ParseFormType(a_str));
 
@@ -93,8 +93,6 @@ namespace CRAFT
 
 	std::optional<FormCount> KeywordMap::GetData(RE::TESBoundObject* a_form)
 	{
-		std::optional<FormCount> formCount = std::nullopt;
-
 		if (const auto keywordForm = a_form->As<RE::BGSKeywordForm>()) {
 			if (keywordForm->keywords && keywordForm->numKeywords > 0) {
 				std::span keywords(keywordForm->keywords, keywordForm->numKeywords);
@@ -106,7 +104,7 @@ namespace CRAFT
 			}
 		}
 
-		return formCount;
+		return std::nullopt;
 	}
 
 	void CraftingBase::LoadBlackList(const CSimpleIniA& ini, const char* a_type)

@@ -6,8 +6,8 @@ namespace RE
 	TESForm* LookupForm(FormID a_rawFormID, std::string_view a_modName);
 	void     ClearFileCache();
 
-	std::variant<RE::TESForm*, std::string> ParseFormType(const std::string& a_str);
-	RE::TESForm*                            ParseForm(const std::string& a_str);
+	std::variant<TESForm*, std::string> ParseFormType(const std::string& a_str);
+	TESForm*                            ParseForm(const std::string& a_str);
 }
 
 namespace CRAFT
