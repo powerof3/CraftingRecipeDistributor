@@ -97,6 +97,9 @@ namespace CRAFT
 			if (keywordForm->keywords && keywordForm->numKeywords > 0) {
 				std::span keywords(keywordForm->keywords, keywordForm->numKeywords);
 				for (auto& keyword : keywords | std::views::reverse) {
+					if (!keyword) { 
+						continue;
+					}
 					if (auto result = map.find(keyword->GetFormEditorID()); result != map.end()) {
 						return result->second;
 					}
