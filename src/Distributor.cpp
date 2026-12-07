@@ -12,7 +12,6 @@ namespace CRAFT
 			if (ShowOldFolderWarning("Crafting Recipe Distributor", "CraftingRecipeDistributor", "_CRD")) {
 				return;
 			}
-
 			REX::WARN("No .ini files with _CRD suffix were found in Data\\CraftingRecipeDistributor folder, aborting...");
 			return;
 		}
@@ -90,11 +89,13 @@ namespace CRAFT
 				REX::WARN("\t{}", config);
 			}
 
-			RE::BSString               gameMessage{ message };
-			RE::BSTArray<RE::BSString> buttons{ *"sOk"_gs, *"sExitGameAffirm"_gs };
+			SKSE::GetTaskInterface()->AddUITask([message = std::move(message)] {
+				RE::BSString               gameMessage{ message };
+				RE::BSTArray<RE::BSString> buttons{ *"sOk"_gs, *"sExitGameAffirm"_gs };
 
-			const RE::BSTSmartPointer<RE::IMessageBoxCallback> callback{ RE::make_smart<ResultCallback>() };
-			RE::MessageBoxMenu::Create(gameMessage, callback, 0, RE::WARNING_TYPES::kInGameMessage, RE::UI_DEPTH_PRIORITY::kMessage, buttons);
+				const RE::BSTSmartPointer<RE::IMessageBoxCallback> callback{ RE::make_smart<ResultCallback>() };
+				RE::MessageBoxMenu::Create(gameMessage, callback, 0, RE::WARNING_TYPES::kInGameMessage, RE::UI_DEPTH_PRIORITY::kMessage, buttons);
+			});
 
 			return true;
 		}
