@@ -9,7 +9,7 @@ namespace CRAFT
 		std::vector<std::string> configs = clib_util::distribution::get_configs(R"(Data\CraftingRecipeDistributor)", "_CRD"sv);
 
 		if (configs.empty()) {
-			if (ShowOldFolderWarning("Crafting Recipe Distributor", "CraftingRecipeDistributor", "_CRD")) {
+			if (lookupResult.HasOldConfigs()) {
 				return;
 			}
 			REX::WARN("No .ini files with _CRD suffix were found in Data\\CraftingRecipeDistributor folder, aborting...");
@@ -39,6 +39,53 @@ namespace CRAFT
 		}
 	}
 
+	bool LookupResult::HasOldConfigs()
+	{
+		oldConfigs = distribution::get_configs(R"(Data\)", "_CRD");
+
+		if (oldConfigs.empty()) {
+			return false;
+		}
+
+		REX::WARN("Crafting Recipe Distributor: {} _CRD INI(s) in Data not loaded. Move them to Data\\CraftingRecipeDistributor", oldConfigs.size());
+		for (const auto& config : oldConfigs) {
+			REX::WARN("\t{}", config);
+		}
+
+		return true;
+	}
+
+	void LookupResult::ShowOldFolderWarning() const
+	{
+		if (!oldConfigs.empty()) {
+			SKSE::GetTaskInterface()->AddTask([this]() {
+				class ResultCallback : public RE::IMessageBoxCallback
+				{
+				public:
+					void operator()(std::uint8_t a_button) override
+					{
+						if (a_button == 1) {
+							REX::W32::TerminateProcess(REX::W32::GetCurrentProcess(), EXIT_FAILURE);  // Main->quitGame has a weird delay
+						}
+					}
+				};
+
+				const auto count = oldConfigs.size();
+				auto       message = std::format(
+					"Crafting Recipe Distributor\n\n"
+					"Found {} _CRD.ini config(s) in the Data folder. Crafting Recipe Distributor {} only loads configs from Data\\CraftingRecipeDistributor.\n\n"
+					"Move them to Data\\CraftingRecipeDistributor, or install powerofthree's Config Updater (MO2 plugin or Vortex extension) to move them automatically.",
+					count, Version::NAME);
+
+				RE::BSString               gameMessage{ message };
+				RE::BSTArray<RE::BSString> buttons{ *"sOk"_gs, *"sExitGameAffirm"_gs };
+
+				const RE::BSTSmartPointer<RE::IMessageBoxCallback> callback{ RE::make_smart<ResultCallback>() };
+				RE::MessageBoxMenu::Create(gameMessage, callback, 0, RE::WARNING_TYPES::kInGameMessage, RE::UI_DEPTH_PRIORITY::kMessage, buttons);
+			});
+		}
+	}
+
 	void Manager::LoadSettings()
 	{
 		REX::INFO("{:*^30}", "SETTINGS");
@@ -62,45 +109,9 @@ namespace CRAFT
 		generatedConstructibles.push_back(a_obj);
 	}
 
-	bool Manager::ShowOldFolderWarning(std::string_view a_mod, std::string_view a_folder, std::string_view a_suffix)
+	void Manager::ShowOldFolderWarning() const
 	{
-		auto oldConfigs = distribution::get_configs(R"(Data\)", a_suffix);
-		if (!oldConfigs.empty()) {
-			class ResultCallback : public RE::IMessageBoxCallback
-			{
-			public:
-				void operator()(std::uint8_t a_button) override
-				{
-					if (a_button == 1) {
-						REX::W32::TerminateProcess(REX::W32::GetCurrentProcess(), EXIT_FAILURE);  // Main->quitGame has a weird delay
-					}
-				}
-			};
-
-			const auto count = oldConfigs.size();
-			auto       message = std::format(
-				"{}\n\n"
-				"Found {} {}.ini config(s) in the Data folder. {} {} only loads configs from Data\\{}.\n\n"
-				"Move them to Data\\{}, or install powerofthree's Config Updater (MO2 plugin or Vortex extension) to move them automatically.",
-				a_mod, count, a_suffix, a_mod, Version::NAME, a_folder, a_folder);
-
-			REX::WARN("{}: {} {} INI(s) in Data not loaded. Move them to Data\\{}:", a_mod, count, a_suffix, a_folder);
-			for (const auto& config : oldConfigs) {
-				REX::WARN("\t{}", config);
-			}
-
-			SKSE::GetTaskInterface()->AddUITask([message = std::move(message)] {
-				RE::BSString               gameMessage{ message };
-				RE::BSTArray<RE::BSString> buttons{ *"sOk"_gs, *"sExitGameAffirm"_gs };
-
-				const RE::BSTSmartPointer<RE::IMessageBoxCallback> callback{ RE::make_smart<ResultCallback>() };
-				RE::MessageBoxMenu::Create(gameMessage, callback, 0, RE::WARNING_TYPES::kInGameMessage, RE::UI_DEPTH_PRIORITY::kMessage, buttons);
-			});
-
-			return true;
-		}
-
-		return false;
+		lookupResult.ShowOldFolderWarning();
 	}
 
 	void Manager::InitData()
@@ -157,14 +168,14 @@ namespace CRAFT
 			numConstructed = formCount->count;
 		} else {
 			const auto src = a_armor->templateArmor ? a_armor->templateArmor : a_armor;
-			
+
 			auto path = src->worldModels[0].GetModel();
 			if (REX::STR::IS_EMPTY(path)) {
 				path = src->worldModels[1].GetModel();
 			}
 			const auto model = REX::STR::TO_LOWER(path);
 			const auto edid = REX::STR::TO_LOWER(editorID::get_editorID(src));
-			
+
 			if (model.contains("gold") || edid.contains("gold")) {
 				ingot = goldIngot;
 			} else if (model.contains("silver") || edid.contains("silver")) {

@@ -23,6 +23,8 @@ void OnInit(SKSE::MessagingInterface::Message* a_msg)
 		break;
 	case SKSE::MessagingInterface::kDataLoaded:
 		{
+			CRAFT::Manager::GetSingleton()->ShowOldFolderWarning();
+		
 			REX::FTimer timer;
 			timer.Start();
 			CRAFT::Manager::GetSingleton()->Distribute();

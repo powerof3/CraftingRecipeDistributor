@@ -6,6 +6,14 @@
 
 namespace CRAFT
 {
+	struct LookupResult
+	{
+		bool HasOldConfigs();
+		void ShowOldFolderWarning() const;
+
+		std::vector<std::string> oldConfigs;
+	};
+	
 	class Manager : public REX::TSingleton<Manager>
 	{
 	public:
@@ -17,11 +25,11 @@ namespace CRAFT
 
 		void AddGeneratedConstructible(RE::BGSConstructibleObject* a_obj);
 
+		void ShowOldFolderWarning() const;
+
 	private:
 		static constexpr auto configPath = R"(Data\SKSE\Plugins\po3_CraftingRecipeDistributor.ini)"sv;
 
-		bool ShowOldFolderWarning(std::string_view a_mod, std::string_view a_folder, std::string_view a_suffix);
-		
 		void InitData();
 
 		void CreateStandardRecipes(TYPE a_type, RE::TESBoundObject* a_form);
@@ -40,6 +48,7 @@ namespace CRAFT
 		std::vector<RE::BGSConstructibleObject*>                    vanillaConstructibles{};
 		std::vector<RE::BGSConstructibleObject*>                    generatedConstructibles{};
 		Map<RE::TESForm*, std::vector<RE::BGSConstructibleObject*>> constructiblesMap{};
+		LookupResult                                                lookupResult{};
 
 		static constexpr std::array<std::string_view, 7> ironMats = { "iron", "pick", "kettle", "lantern", "knife", "scissor", "scalpel" };
 	};
